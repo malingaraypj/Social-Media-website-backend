@@ -1,0 +1,12 @@
+const express = require("express");
+const userController = require("../controllers/user.controller");
+const protect = require("../middleware/auth.middleware");
+
+const Router = express.Router();
+
+// User routes
+Router.use(protect);
+Router.get("/", userController.getAllUser);
+Router.get("/:userId", userController.getUserById);
+
+module.exports = Router;
