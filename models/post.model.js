@@ -1,86 +1,81 @@
-const { default: mongoose } = require("mongoose");
+const mongoose = require("mongoose");
+const Schema = mongoose.Schema;
 
-const postSchema = new mongoose.Schema(
+const postSchema = new Schema(
   {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
+    user_id: {
+      type: Schema.Types.ObjectId,
       ref: "User",
       required: [true, "Post must belong to a user"],
+      index: true,
     },
     content: {
       type: String,
       required: [true, "Post cannot be empty"],
-      maxlength: [280, "Post cannot exceed 280 characters"], // Twitter's limit
+      maxlength: [280, "Post cannot exceed 280 characters"],
+      trim: true,
     },
-    media: [
-      {
-        url: String,
-        mediaType: {
-          type: String,
-          enum: ["image", "video", "gif"],
-          default: "image",
-        },
-      },
-    ],
-    status: {
+    parent_post_id: {
+      type: Schema.Types.ObjectId,
+      ref: "Post",
+      default: null,
+    },
+    retweet_post_id: {
+      type: Schema.Types.ObjectId,
+      ref: "post",
+      default: null,
+    },
+    visibility: {
       type: String,
-      enum: ["published", "draft", "deleted"],
-      default: "published",
+      enum: ["public", "private" ],
+      default: "public"
     },
-    likes: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-      },
-    ],
-    retweets: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-      },
-    ],
-    replies: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Post",
-      },
-    ],
-    replyTo: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Post",
-    },
-    isRetweet: {
+    is_edited: {
       type: Boolean,
-      default: false,
+      default: false
     },
-    retweetedPost: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Post",
+    likes_count: {
+      type: Number,
+      default: 0,
     },
-    hashtags: [String],
-    mentions: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
+    retweet_count: {
+      type: Number,
+      default: 0,
+    },
+    reply_count: {
+      type: Number,
+      default: 0,
+    },
+    media: [{
+      url: {
+        type: String,
+        required: [true, "Media url is required"]
       },
-    ],
+      type: {
+        type: String,
+        enum: ["image", "video",'gif'],
+        required: [true, "Media type is required"]
+      }
+    }],
+    hashtags: [{
+      type: String,
+      index: true,
+    }],
+    mentions: [{
+      type: Schema.Types.ObjectId,
+      ref: 'User'
+    }]
   },
   {
-    timestamps: true, // Adds createdAt and updatedAt
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
+    timestamps: true,
   }
 );
 
-// Indexes for faster queries
-postSchema.index({ user: 1, createdAt: -1 });
-postSchema.index({ hashtags: 1 });
-postSchema.index({ content: "text" });
+postSchema.pre('save',function(next){
+  if(this.isModified('content')){
+    this.is_edited = true;
+  }
+  next()
+})
 
-// virtual populate for reply count
-postSchema.virtual("replyCount").get(function () {
-  return this.replies?.length || 0;
-});
-
-const Post = mongoose.model("Post", postSchema);
-module.exports = Post;
+module.exports = mongoose.model("Post", postSchema);

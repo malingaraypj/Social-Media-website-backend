@@ -6,6 +6,7 @@ const AppError = require("./utils/appError");
 // Import routes
 const authRoutes = require("./routes/auth.route");
 const userRoutes = require("./routes/user.route");
+const postRoutes = require("./routes/post.route");
 
 // Middlewares
 app.use(express.json()); // Parse JSON bodies
@@ -14,6 +15,7 @@ app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
 // Routes
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/post", postRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
