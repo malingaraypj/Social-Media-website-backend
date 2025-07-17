@@ -3,7 +3,7 @@ const Schema = mongoose.Schema;
 
 const postSchema = new Schema(
   {
-    user_id: {
+    user: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: [true, "Post must belong to a user"],
@@ -15,7 +15,7 @@ const postSchema = new Schema(
       maxlength: [280, "Post cannot exceed 280 characters"],
       trim: true,
     },
-    parent_post_id: {
+    parent_post: {
       type: Schema.Types.ObjectId,
       ref: "Post",
       default: null,
@@ -67,6 +67,9 @@ const postSchema = new Schema(
   },
   {
     timestamps: true,
+    virtuals: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
   }
 );
 
