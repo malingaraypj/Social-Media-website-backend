@@ -20,11 +20,22 @@ const postSchema = new Schema(
       ref: "Post",
       default: null,
     },
-    retweet_post_id: {
+    retweets: [{
       type: Schema.Types.ObjectId,
-      ref: "post",
+      ref: 'Post',
       default: null,
-    },
+    }],
+    replies: [{
+      type: Schema.Types.ObjectId,
+      ref: 'Post',
+      default: null,
+    }],
+    likes: [{
+      type:Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    }],
+    
     visibility: {
       type: String,
       enum: ["public", "private" ],
@@ -33,18 +44,6 @@ const postSchema = new Schema(
     is_edited: {
       type: Boolean,
       default: false
-    },
-    likes_count: {
-      type: Number,
-      default: 0,
-    },
-    retweet_count: {
-      type: Number,
-      default: 0,
-    },
-    reply_count: {
-      type: Number,
-      default: 0,
     },
     media: [{
       url: {
@@ -71,6 +70,20 @@ const postSchema = new Schema(
   }
 );
 
+// virtual fields
+postSchema.virtual('likes_count').get(function(){
+  return this.likes.length;
+})
+
+postSchema.virtual('retweets_count').get(function(){
+  return this.retweets.length;
+})
+
+postSchema.virtual('reply_count').get(function(){
+  return this.replies.length;
+})
+
+// pre save middleware
 postSchema.pre('save',function(next){
   if(this.isModified('content')){
     this.is_edited = true;

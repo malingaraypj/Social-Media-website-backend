@@ -1,7 +1,7 @@
 const Post = require("./../models/post.model");
 const AppError = require("../utils/appError");
 const User = require("../models/user.model");
-
+const ApiFeatures = require("./../utils/api_features")
 
 exports.createPost = async (postDetails,user_id) => {
     const {content,media} = postDetails;
@@ -45,10 +45,48 @@ exports.createPost = async (postDetails,user_id) => {
     return post;
 };
 
-exports.getAllPosts = async() =>{
+exports.getAllPosts = async(req) =>{
 
-    const posts = await Post.find()
-    if(posts.length ==0) throw new AppError("No posts yet!.")
+    const features = new ApiFeatures(Post.find(), req.query).filter().sort().limitFields().paginate();
+    const posts = await features.query;
 
     return posts;
+}
+
+exports.getMyPosts = async(user_id, req) => {
+    const features = new ApiFeatures(Post.find({user_id}), req.query)
+        .filter()
+        .sort()
+        .limitFields()
+        .paginate();
+    const posts = await features.query;
+    return posts;
+}
+
+exports.deleteAllPosts = async(user_id)=>{
+    // first, check if the user is an admin
+    const user = await User.findById(user_id).select('+role')
+
+    if(!user || user.role!=='admin'){
+        throw new AppError('Only administrators can perform this action',403);
+    }
+
+    // Delete posts in batches of 100 to prevent memory issues
+    const batchSize = 100
+    let deletedCount =0;
+
+    while(true){
+        const posts = await Post.find().limit(batchSize);
+        if(posts.length===0){
+            break;
+        }
+        const ids = posts.map(post => post._id);
+        const result = await Post.deleteMany({_id: {$in:ids}});
+        deletedCount += result.deletedCount;
+    }
+
+    return {
+        success: true,
+        deletedCount
+    };
 }

@@ -6,5 +6,8 @@ const Router = express.Router();
 
 Router.post('/newPost',protect, postController.createPost);
 Router.get('/',protect,postController.getAllPosts);
+Router.get('/myPosts',protect,postController.getMyPosts);
+Router.delete('/deleteAllPosts',protect,postController.deleteAllPosts);
+
 
 module.exports = Router;
