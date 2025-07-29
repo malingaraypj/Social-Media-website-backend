@@ -3,6 +3,7 @@ const app = require("./app");
 const express = require("express");
 const connectDB = require("./config/DB");
 const morgan = require("morgan");
+const cors = require("cors");
 
 // Constants
 const PORT = process.env.PORT || 3000;

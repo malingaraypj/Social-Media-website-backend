@@ -2,6 +2,13 @@ const express = require("express");
 const app = express();
 const globalErrorHandler = require("./utils/globalError");
 const AppError = require("./utils/appError");
+const cors = require('cors')
+
+app.use(cors({
+  origin: "http://localhost:5173",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true
+}));
 
 // Import routes
 const authRoutes = require("./routes/auth.route");

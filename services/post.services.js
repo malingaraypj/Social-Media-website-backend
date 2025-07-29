@@ -3,6 +3,7 @@ const AppError = require("../utils/appError");
 const User = require("../models/user.model");
 const ApiFeatures = require("./../utils/api_features")
 
+// Helper functions to extract hash tags and mentions from the post content
 function extractedHashtags(content){
     const extractedHashtags = content.match(/#[a-zA-Z0-9_]+/g) || [];
     return extractedHashtags.map(tag => tag.slice(1)); // Remove # symbol
@@ -31,6 +32,7 @@ async function extractMentions(content){
 
 }
 
+// creating a new post
 exports.createPost = async (postDetails,user_id) => {
     const {content,media} = postDetails;
 
@@ -54,6 +56,7 @@ exports.createPost = async (postDetails,user_id) => {
     return post;
 };
 
+// replying to a existing post
 exports.replyPost = async(parent_post_id,replyDetails,user_id) =>{
     const {content,media} = replyDetails;
     const hashtags = extractedHashtags(content);
@@ -81,12 +84,102 @@ exports.replyPost = async(parent_post_id,replyDetails,user_id) =>{
     return post;
 }
 
+exports.retweetPost = async (post_id,user_id) =>{
+    if(!post_id || !user_id){
+        throw new AppError("post id or user id is missing",400);
+    } 
+
+    //find the original post
+    const originalPost = await Post.findById(post_id);
+    if(!originalPost) throw new AppError("Post not found",404);
+
+    // Check if user has already retweeted this post
+    const existingRetweet = await Post.findOne({
+        user:user_id,
+        retweet_post:post_id
+    });
+
+    if(existingRetweet){
+        // If already retweeted, remove the retweet
+        await Post.findByIdAndDelete(existingRetweet._id);
+        await Post.findByIdAndUpdate(post_id,{
+            $pull:{retweets:existingRetweet._id}
+        });
+    }
+
+    //create new retweet post
+    const retweet = await Post.create({
+        user:user_id,
+        content:originalPost.content,
+        media:originalPost.media,
+        hashtags:originalPost.hashtags,
+        mentions:originalPost.mentions,
+        visibility:originalPost.visibility,
+        parent_post:post_id,
+    })
+
+    // update original post's retweets array
+    await Post.findByIdAndUpdate(post_id,{
+        $push:{retweets: retweet._id}
+    });
+
+    return {
+        success:true,
+        message:'Post retweeted successfully',
+        retweet,
+    }
+}
+
 exports.getAllPosts = async(req) =>{
 
     const features = new ApiFeatures(Post.find(), req.query).filter().sort().limitFields().paginate();
     const posts = await features.query;
 
     return posts;
+}
+
+exports.getPostReplies = async(post_id) =>{
+    if(!post_id) throw new AppError("Post id is missing", 400);
+    const post = await Post.findById(post_id);
+    if(!post){
+        throw new AppError("Post not found", 404);
+    }
+    // populating replies
+    await post.populate({
+        path: 'replies',
+        populate: {
+            path: 'user',
+            model: 'User',
+        },
+    })
+    return post.replies;
+}
+
+exports.getTrendingPosts = async() =>{
+    const trendingPosts = await Post.aggregate([
+        {
+            $addFields:{
+            engagement:{
+                $sum:[
+                    {$size : '$likes'},
+                    {$size : '$retweets'},
+                    {$size : '$replies'},
+                    ]
+                }
+            }
+        },
+        {
+            $sort:{engagement : -1},
+        },
+        {$limit: 10},
+        {$unwind: '$user'}
+    ])
+
+    if(trendingPosts.length===0){
+        throw new AppError("No trending posts found", 404);
+    }
+
+    return trendingPosts;
 }
 
 exports.likePost = async(post_id, user_id) => {
@@ -152,6 +245,8 @@ exports.getMyPosts = async(user_id, req) => {
     return posts;
 }
 
+
+// post delete methods
 exports.deleteAllPosts = async(user_id)=>{
     // first, check if the user is an admin
     const user = await User.findById(user_id).select('+role')
@@ -189,5 +284,37 @@ exports.deleteMyPosts = async(user_id) =>{
         }
     }catch(err){
         throw new AppError(err.message, 500);
+    }
+}
+
+exports.deleteMyPost = async(user_id, post_id) => {
+    if(!user_id || !post_id) {
+        throw new AppError("Provide valid details", 400);
+    }
+
+    const result = await Post.deleteOne({user: user_id, _id: post_id});
+
+    if(result.deletedCount == 0) {
+        throw new AppError("Post not found or you don't have permission to delete it", 404);
+    }
+
+    return {
+        success: true,
+        message: "Post deleted successfully"
+    };
+}
+
+exports.deletePost = async(post_id)=>{
+    if(!post_id) throw new AppError("Please provide proper post id to delete");
+
+    const result = await Post.deleteOne({_id:post_id});
+
+    if(result.deletedCount === 0){
+        throw new AppError("Could not find the post with that Id.",404);
+    }
+
+    return {
+        success:true,
+        message:"Post deleted Successfully"
     }
 }

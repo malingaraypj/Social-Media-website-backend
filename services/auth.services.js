@@ -20,7 +20,12 @@ exports.register = async (userData) => {
   }
 
   // create new user
-  const user = await User.create(userData);
+  const user = await User.create({
+    username: userData.username,
+    email: userData.email,
+    password: userData.password,
+    DOB: userData.DOB,
+  });
 
   if (!user) throw new AppError("User creation failed");
 

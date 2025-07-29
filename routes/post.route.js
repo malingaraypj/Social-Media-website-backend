@@ -7,18 +7,25 @@ const Router = express.Router();
 // all routes will be protected
 Router.use(protect)
 
+// post creation and interaction routes
 Router.post('/newPost', postController.createPost);
 Router.post('/replyPost/:parent_post_id', postController.replyPost);
+Router.post('/retweet/:post_id',postController.retweetPost);
 
+// post retrieval routes
 Router.get('/',postController.getAllPosts);
 Router.get('/myPosts',postController.getMyPosts);
+Router.get('/trendingPosts',postController.getTrendingPosts);
 Router.get('/:post_id',postController.getPost);
+Router.get('/:post_id/replies',postController.getPostReplies);
 
+// post interaction routes
 Router.patch('/likePost/:post_id',postController.likePost);
 
+// post deletion routes
 Router.delete('/deleteAllPosts',postController.deleteAllPosts);
 Router.delete('/deleteMyPosts',postController.deleteMyPosts);
-
-
+Router.delete('/deleteMyPost/:post_id',postController.deleteMyPost)
+Router.delete('/deletePost/:post_id',postController.deletePost);
 
 module.exports = Router;

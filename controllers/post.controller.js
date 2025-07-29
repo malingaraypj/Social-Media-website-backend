@@ -1,3 +1,4 @@
+const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");
 const postService = require("./../services/post.services")
 
@@ -46,6 +47,27 @@ exports.getMyPosts = catchAsync(async (req,res,next) =>{
   })
 })
 
+exports.getPostReplies = catchAsync(async (req,res,next) =>{
+  const post_id = req.params.post_id;
+  const replies = await postService.getPostReplies(post_id);
+
+  res.status(200).json({
+    status:"success",
+    length:replies.length,
+    data: replies,
+  })
+})
+
+exports.getTrendingPosts = catchAsync(async (req,res,next)=>{
+  const trendingPosts = await postService.getTrendingPosts();
+
+  res.status(200).json({
+    status:"success",
+    length:trendingPosts.length,
+    data: trendingPosts,
+  })
+})
+
 exports.replyPost = catchAsync(async (req,res,next) =>{
   const parent_post_id = req.params.parent_post_id;
   const replyDetails = req.body;
@@ -70,6 +92,18 @@ exports.likePost = catchAsync(async (req, res, next) =>{
   })
 })
 
+exports.retweetPost = catchAsync(async (req, res, next) => {
+  const post_id = req.params.post_id;
+  const user_id = req.user._id;
+
+  const result = await postService.retweetPost(post_id, user_id);
+
+  res.status(200).json({
+      status: "success",
+      message: result.message,
+      data: result.retweet
+  });
+});
 // to delete posts of all user
 exports.deleteAllPosts = catchAsync(async (req,res,next)=>{
   const result = await postService.deleteAllPosts(req.user._id);
@@ -102,5 +136,35 @@ exports.deleteMyPosts = catchAsync(async (req, res, next)=>{
       status:"error",
       message:"Failed to delete posts",
     })
+  }
+})
+
+exports.deleteMyPost = catchAsync(async (req,res,next) =>{
+  const user_id = req.user._id;
+  const post_id = req.params.post_id;
+  const result = await postService.deleteMyPost(user_id,post_id);
+
+  if(result.success){
+    res.status(200).json({
+      status:"success",
+      message:result.message
+    })
+  }else{
+    throw new AppError("Error while deleting the post",400);
+  }
+})
+
+exports.deletePost = catchAsync(async (req,res,next) =>{
+  const post_id = req.params.post_id;
+
+  const result = await postService.deletePost(post_id);
+
+  if(result.success){
+    res.status(200).json({
+      status:"success",
+      message:result.message,
+    })
+  }else{
+    next(new AppError("Error while deleting the post",400));
   }
 })

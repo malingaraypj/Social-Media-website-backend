@@ -29,13 +29,16 @@ const userSchema = new mongoose.Schema(
     },
     confirmPassword: {
       type: String,
-      required: true,
       validate: {
         validator: function (val) {
-          return val === this.password; // Ensure confirmPassword matches password
+          return val === this.password;
         },
         message: "Confirm password does not match password",
       },
+    },
+    DOB: {
+      type: Date,
+      required: [true, "Please provide your date of Birth."],
     },
     role: {
       type: String,
@@ -56,9 +59,9 @@ userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
   // Hash the password before saving
-  this.password = bcrypt.hash(this.password, 10);
+  this.password = await bcrypt.hash(this.password, 10);
 
-  this.confirmPassword = undefined; // Remove confirmPassword from the document
+  this.confirmPassword = undefined;
   next();
 });
 
