@@ -2,18 +2,21 @@ const express = require("express");
 const app = express();
 const globalErrorHandler = require("./utils/globalError");
 const AppError = require("./utils/appError");
-const cors = require('cors')
+const cors = require("cors");
 
-app.use(cors({
-  origin: "http://localhost:5173",
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
 
 // Import routes
 const authRoutes = require("./routes/auth.route");
 const userRoutes = require("./routes/user.route");
 const postRoutes = require("./routes/post.route");
+const uploadRoutes = require("./routes/upload.route");
 
 // Middlewares
 app.use(express.json()); // Parse JSON bodies
@@ -23,6 +26,7 @@ app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/post", postRoutes);
+app.use("/api/v1/upload", uploadRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
