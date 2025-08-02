@@ -46,6 +46,18 @@ const userSchema = new mongoose.Schema(
       default: "user",
       select: false, // Do not return role in queries
     },
+    followings: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    followers: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   {
     timestamps: true, // Automatically add createdAt and updatedAt fields
@@ -53,6 +65,15 @@ const userSchema = new mongoose.Schema(
     toObject: { virtuals: true, getters: true },
   }
 );
+
+// virtuals to add virtual fields
+userSchema.virtual("followers_count").get(function () {
+  return this.followers?.length || 0;
+});
+
+userSchema.virtual("following_count").get(function () {
+  return this.followings?.length || 0;
+});
 
 // Middleware to hash password and handle confirmPassword
 userSchema.pre("save", async function (next) {

@@ -179,3 +179,29 @@ exports.deletePost = catchAsync(async (req, res, next) => {
     next(new AppError("Error while deleting the post", 400));
   }
 });
+
+// handling the following and followers methods
+exports.getFollowingPosts = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+
+  const posts = await postService.getFollowingPosts(user_id);
+
+  res.status(200).json({
+    status: "success",
+    length: posts.length,
+    data: posts,
+  });
+});
+
+exports.startFollowing = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const account_id = req.params.id;
+
+  const user = await postService.startsFollowing(user_id, account_id);
+
+  res.status(200).json({
+    status: "success",
+    message: `you started following ${account_id}`,
+    data: user,
+  });
+});

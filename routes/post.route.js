@@ -29,4 +29,8 @@ Router.delete("/deleteMyPosts", postController.deleteMyPosts);
 Router.delete("/deleteMyPost/:post_id", postController.deleteMyPost);
 Router.delete("/deletePost/:post_id", postController.deletePost);
 
+// post following routes
+Router.get("/followingPosts", postController.getFollowingPosts);
+Router.patch("/startFollowing/:id", postController.startFollowing);
+
 module.exports = Router;

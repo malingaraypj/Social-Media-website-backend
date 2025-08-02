@@ -356,3 +356,38 @@ exports.deletePost = async (post_id) => {
     message: "Post deleted Successfully",
   };
 };
+
+// managa following and followers functions
+exports.getFollowingPosts = async (user_id) => {
+  const user = await User.findById(user_id).select("followings");
+
+  console.log(user);
+
+  if (!user || user.followings.length === 0) return [];
+
+  const posts = await Post.find({ user: user.followings._id });
+
+  return posts || [];
+};
+
+exports.startsFollowing = async (user_id, account_id) => {
+  if (!account_id) throw new AppError("provide the account id to follow", 400);
+  if (user_id === account_id)
+    throw new AppError("you cannot follow yourself", 400);
+
+  // 1. update current user's following list
+  const updatedUser = await User.findOneAndUpdate(
+    user_id,
+    { $addToSet: { followings: account_id } },
+    { new: true }
+  );
+
+  // 2. update target user's followers list
+  await User.findOneAndUpdate(
+    { _id: account_id },
+    { $addToSet: { followers: user_id } },
+    { new: true }
+  );
+
+  return updatedUser;
+};
