@@ -30,3 +30,14 @@ exports.getUserById = catchAsync(async (req, res, next) => {
     user,
   });
 });
+
+exports.getMe = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+
+  const user = await userService.getUserById(user_id);
+
+  res.status(200).json({
+    status: "success",
+    data: user,
+  });
+});

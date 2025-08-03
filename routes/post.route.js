@@ -13,24 +13,27 @@ Router.post("/newPost", upload.single("file"), postController.createPost);
 Router.post("/replyPost/:parent_post_id", postController.replyPost);
 Router.post("/retweet/:post_id", postController.retweetPost);
 
+// post following routes
+Router.get("/followingPosts", postController.getFollowingPosts);
+
 // post retrieval routes
 Router.get("/", postController.getAllPosts);
 Router.get("/myPosts", postController.getMyPosts);
+Router.get("/userPosts", postController.getUserPosts);
 Router.get("/trendingPosts", postController.getTrendingPosts);
+Router.get("/trendingHashtags", postController.getTrendingHashtags);
+Router.get("/suggestionToFollow", postController.getSuggestionsToFollow);
 Router.get("/:post_id", postController.getPost);
 Router.get("/:post_id/replies", postController.getPostReplies);
 
 // post interaction routes
 Router.patch("/likePost/:post_id", postController.likePost);
+Router.patch("/startFollowing/:id", postController.startFollowing);
 
 // post deletion routes
 Router.delete("/deleteAllPosts", postController.deleteAllPosts);
 Router.delete("/deleteMyPosts", postController.deleteMyPosts);
 Router.delete("/deleteMyPost/:post_id", postController.deleteMyPost);
 Router.delete("/deletePost/:post_id", postController.deletePost);
-
-// post following routes
-Router.get("/followingPosts", postController.getFollowingPosts);
-Router.patch("/startFollowing/:id", postController.startFollowing);
 
 module.exports = Router;

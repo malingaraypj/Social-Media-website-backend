@@ -7,6 +7,7 @@ const Router = express.Router();
 // User routes
 Router.use(protect);
 Router.get("/", userController.getAllUser);
-Router.get("/:userId", userController.getUserById);
+Router.get("/getUser/:userId", userController.getUserById);
+Router.get("/getMe", userController.getMe);
 
 module.exports = Router;

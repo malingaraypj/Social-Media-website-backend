@@ -58,6 +58,12 @@ const userSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
+    posts: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Post",
+      },
+    ],
   },
   {
     timestamps: true, // Automatically add createdAt and updatedAt fields
@@ -75,6 +81,10 @@ userSchema.virtual("following_count").get(function () {
   return this.followings?.length || 0;
 });
 
+userSchema.virtual("post_count").get(function () {
+  return this.posts?.length || 0;
+});
+
 // Middleware to hash password and handle confirmPassword
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
@@ -84,6 +94,13 @@ userSchema.pre("save", async function (next) {
 
   this.confirmPassword = undefined;
   next();
+});
+
+userSchema.pre(/^findOne/, function () {
+  this.populate({
+    path: "posts",
+    options: { sort: { createdAt: -1 } },
+  });
 });
 
 // Instance method to compare passwords
