@@ -1,25 +1,38 @@
 const catchAsync = require("../utils/catchAsync");
 const userService = require("../services/user.services");
+const userFactory = require("../factory/factory");
+const User = require("./../models/user.model");
 
-exports.signup = catchAsync(async (req, res, next) => {
-  const userData = req.body;
-  const user = await userService.createUser(userData);
+// get all the users
+exports.getAllUsers = userFactory.getAllFactory(User);
 
-  res.status(201).json({
-    status: "success",
-    user,
+// get the user's whom the loggedIn user follows
+exports.getAllFollowedUsers = async (req, res, next) => {
+  const user_id = req.user._id;
+
+  // 1. Get the current user with user_id
+  const user = await User.findById(user_id);
+
+  // 2. use factory with applied filters
+  const factory = userFactory.getAllFactory(User, {
+    defaultFilter: { _id: { $in: user.followings } },
   });
-});
 
-exports.getAllUser = catchAsync(async (req, res, next) => {
-  const users = await userService.getAllUsers();
+  return factory(req, res, next);
+};
 
-  res.status(200).json({
-    status: "success",
-    results: users.length,
-    users,
+exports.getAllFollowers = async (req, res, next) => {
+  // get the current user
+  const user_id = req.user._id;
+  const user = User.findById(user_id);
+
+  // use factory functions with applied filters
+  const factory = userFactory.getAllFactory(User, {
+    defaultFilter: { _id: { $in: user.followers } },
   });
-});
+
+  return factory;
+};
 
 exports.getUserById = catchAsync(async (req, res, next) => {
   const userId = req.params.userId;

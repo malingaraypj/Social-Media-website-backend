@@ -1,6 +1,11 @@
 const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");
 const postService = require("./../services/post.services");
+const Factory = require("./../factory/factory");
+
+//importing the models
+const User = require("../models/user.model");
+const Post = require("../models/post.model");
 
 // Post Creation & Interaction
 // Create a new post
@@ -137,16 +142,17 @@ exports.getTrendingPosts = catchAsync(async (req, res, next) => {
 });
 
 // Get posts of users I follow
-exports.getFollowingPosts = catchAsync(async (req, res, next) => {
-  const user_id = req.user._id;
-  const posts = await postService.getFollowingPosts(user_id);
+exports.getFollowingPosts = async (req, res, next) => {
+  // 1. get the current user
+  const user = await User.findById(req.user._id).select("followings").lean();
 
-  res.status(200).json({
-    status: "success",
-    length: posts.length,
-    data: posts,
+  // 2. get all posts with filters
+  const factory = Factory.getAllFactory(Post, {
+    defaultFilter: { user: { $in: user.followings } },
   });
-});
+
+  return factory(req, res, next);
+};
 
 // get trending hashtags
 exports.getTrendingHashtags = catchAsync(async (req, res, next) => {

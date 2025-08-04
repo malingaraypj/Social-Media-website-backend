@@ -3,11 +3,15 @@ const Schema = mongoose.Schema;
 
 const postSchema = new Schema(
   {
-    user: {
+    user_id: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: [true, "Post must belong to a user"],
       index: true,
+    },
+    user_name: {
+      type: "String",
+      required: [true, "post must belong to a user"],
     },
     content: {
       type: String,
@@ -20,78 +24,90 @@ const postSchema = new Schema(
       ref: "Post",
       default: null,
     },
-    retweets: [{
-      type: Schema.Types.ObjectId,
-      ref: 'Post',
-      default: null,
-    }],
-    replies: [{
-      type: Schema.Types.ObjectId,
-      ref: 'Post',
-      default: null,
-    }],
-    likes: [{
-      type:Schema.Types.ObjectId,
-      ref: 'User',
-      default: null,
-    }],
-    
+    retweets: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Post",
+        default: null,
+      },
+    ],
+    replies: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Post",
+        default: null,
+      },
+    ],
+    likes: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+      },
+    ],
+
     visibility: {
       type: String,
-      enum: ["public", "private" ],
-      default: "public"
+      enum: ["public", "private"],
+      default: "public",
     },
     is_edited: {
       type: Boolean,
-      default: false
+      default: false,
     },
-    media: [{
-      url: {
-        type: String,
-        required: [true, "Media url is required"]
+    media: [
+      {
+        url: {
+          type: String,
+          required: [true, "Media url is required"],
+        },
+        type: {
+          type: String,
+          enum: ["image", "video", "gif"],
+          required: [true, "Media type is required"],
+        },
       },
-      type: {
+    ],
+    hashtags: [
+      {
         type: String,
-        enum: ["image", "video",'gif'],
-        required: [true, "Media type is required"]
-      }
-    }],
-    hashtags: [{
-      type: String,
-      index: true,
-    }],
-    mentions: [{
-      type: Schema.Types.ObjectId,
-      ref: 'User'
-    }]
+        index: true,
+      },
+    ],
+    mentions: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   {
     timestamps: true,
     virtuals: true,
     toJSON: { virtuals: true },
-    toObject: { virtuals: true }
+    toObject: { virtuals: true },
   }
 );
 
 // virtual fields
-postSchema.virtual('likes_count').get(function(){
+postSchema.virtual("likes_count").get(function () {
   return this.likes.length;
-})
+});
 
-postSchema.virtual('retweets_count').get(function(){
+postSchema.virtual("retweets_count").get(function () {
   return this.retweets.length;
-})
+});
 
-postSchema.virtual('reply_count').get(function(){
+postSchema.virtual("reply_count").get(function () {
   return this.replies.length;
-})
+});
 
 // pre save middleware
-postSchema.pre('save',function(next){
-  if(this.isModified('content')){
+postSchema.pre("save", function (next) {
+  if (this.isModified("content")) {
     this.is_edited = true;
   }
-  next()
-})
+  next();
+});
 
 module.exports = mongoose.model("Post", postSchema);

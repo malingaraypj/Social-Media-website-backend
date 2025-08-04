@@ -21,6 +21,7 @@ const uploadRoutes = require("./routes/upload.route");
 // Middlewares
 app.use(express.json()); // Parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
+app.use(express.static("public"));
 
 // Routes
 app.use("/api/v1/users", userRoutes);

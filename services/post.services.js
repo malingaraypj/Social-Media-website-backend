@@ -55,8 +55,11 @@ exports.createPost = async (
   const hashtags = extractedHashtags(content || "");
   const mentions = await extractMentions(content || "");
 
+  const user = await User.findById(user_id);
+
   const post = await Post.create({
-    user: user_id,
+    user_id: user_id,
+    user_name: user.username,
     content,
     media,
     hashtags,
