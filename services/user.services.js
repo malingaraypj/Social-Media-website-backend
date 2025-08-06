@@ -1,4 +1,5 @@
 const User = require("../models/user.model");
+const Post = require("../routes/user.route");
 const AppError = require("../utils/appError");
 
 exports.getUserById = async (userId) => {

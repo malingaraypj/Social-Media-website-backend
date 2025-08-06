@@ -64,6 +64,22 @@ const userSchema = new mongoose.Schema(
         ref: "Post",
       },
     ],
+    likedPosts: [
+      {
+        post_id: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Post",
+        },
+        likedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    profilePicture: {
+      type: String,
+      default: "images/default_profile.jpg",
+    },
   },
   {
     timestamps: true, // Automatically add createdAt and updatedAt fields
@@ -91,8 +107,6 @@ userSchema.pre("save", async function (next) {
 
   // Hash the password before saving
   this.password = await bcrypt.hash(this.password, 10);
-
-  console.log(this.password);
 
   this.confirmPassword = undefined;
   next();

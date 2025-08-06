@@ -46,12 +46,22 @@ exports.replyPost = catchAsync(async (req, res, next) => {
   });
 });
 
-// Like / Unlike a post
+// Like
 exports.likePost = catchAsync(async (req, res, next) => {
   const post_id = req.params.post_id;
   const user_id = req.user._id;
 
   const result = await postService.likePost(post_id, user_id);
+
+  res.status(200).json({ result });
+});
+
+// Unlike a post
+exports.unlikePost = catchAsync(async (req, res, next) => {
+  const post_id = req.params.post_id;
+  const user_id = req.user._id;
+
+  const result = await postService.unlikePost(post_id, user_id);
 
   res.status(200).json({ result });
 });

@@ -143,7 +143,7 @@ exports.retweetPost = async (post_id, user_id) => {
   return { success: true, message: "Post retweeted successfully", retweet };
 };
 
-// Like / Unlike a post
+// Like a post
 exports.likePost = async (post_id, user_id) => {
   if (!post_id || !user_id)
     throw new AppError("Post id or user id is missing", 400);
@@ -152,12 +152,55 @@ exports.likePost = async (post_id, user_id) => {
   if (!post) throw new AppError("Post not found", 404);
 
   if (post.likes.includes(user_id)) {
-    await Post.findByIdAndUpdate(post_id, { $pull: { likes: user_id } });
-    return { success: true, message: "Post unliked successfully" };
-  } else {
-    await Post.findByIdAndUpdate(post_id, { $push: { likes: user_id } });
-    return { success: true, message: "Post liked successfully" };
+    throw new AppError("You have already liked this post", 400);
   }
+  // update post and user
+  await User.findByIdAndUpdate(
+    user_id,
+    {
+      $addToSet: { likedPosts: { post_id: post._id } },
+    },
+    {
+      runValidators: true,
+    }
+  );
+
+  await Post.findByIdAndUpdate(
+    post_id,
+    {
+      $addToSet: { likes: user_id },
+    },
+    {
+      runValidators: true,
+    }
+  );
+
+  return { success: true, message: "Post liked successfully" };
+};
+
+// unlike a post
+exports.unlikePost = async (post_id, user_id) => {
+  if (!post_id || !user_id) {
+    throw new AppError("Post id or user id is missing", 400);
+  }
+
+  const user = await User.findById(user_id);
+  if (!user) throw new AppError("User not found", 404);
+
+  if (!user.likedPosts.some((like) => like.post_id.toString() === post_id)) {
+    throw new AppError("You have not liked this post", 400);
+  }
+
+  // update post and user
+  await User.findByIdAndUpdate(user_id, {
+    $pull: { likedPosts: { post_id: post_id } },
+  });
+
+  await Post.findByIdAndUpdate(post_id, {
+    $pull: { likes: user_id },
+  });
+
+  return { success: true, message: "Post unliked successfully" };
 };
 
 //  Post Retrieval

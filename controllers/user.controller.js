@@ -99,3 +99,14 @@ exports.getSuggestionsToFollow = catchAsync(async (req, res, next) => {
     data: suggestions,
   });
 });
+
+// get all posts liked by user
+exports.getAllLikedPosts = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+
+  const factory = userFactory.getAllFactory(Post, {
+    defaultFilter: { likes: user_id },
+  });
+
+  return factory;
+});

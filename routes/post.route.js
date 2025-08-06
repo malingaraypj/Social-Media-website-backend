@@ -27,6 +27,7 @@ Router.get("/:post_id/replies", postController.getPostReplies);
 
 // post interaction routes
 Router.patch("/likePost/:post_id", postController.likePost);
+Router.patch("/unlikePost/:post_id", postController.unlikePost);
 
 // post deletion routes
 Router.delete("/deleteAllPosts", postController.deleteAllPosts);
