@@ -92,6 +92,8 @@ userSchema.pre("save", async function (next) {
   // Hash the password before saving
   this.password = await bcrypt.hash(this.password, 10);
 
+  console.log(this.password);
+
   this.confirmPassword = undefined;
   next();
 });

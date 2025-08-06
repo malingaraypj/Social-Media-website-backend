@@ -22,13 +22,11 @@ Router.get("/myPosts", postController.getMyPosts);
 Router.get("/userPosts", postController.getUserPosts);
 Router.get("/trendingPosts", postController.getTrendingPosts);
 Router.get("/trendingHashtags", postController.getTrendingHashtags);
-Router.get("/suggestionToFollow", postController.getSuggestionsToFollow);
 Router.get("/:post_id", postController.getPost);
 Router.get("/:post_id/replies", postController.getPostReplies);
 
 // post interaction routes
 Router.patch("/likePost/:post_id", postController.likePost);
-Router.patch("/startFollowing/:id", postController.startFollowing);
 
 // post deletion routes
 Router.delete("/deleteAllPosts", postController.deleteAllPosts);

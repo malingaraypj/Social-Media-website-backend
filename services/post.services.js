@@ -257,6 +257,7 @@ exports.getTrendingPosts = async () => {
 
 // Get trending hashtags
 exports.getTrendingHashTags = async (limit) => {
+  limit = parseInt(limit);
   const trendingHashtags = await Post.aggregate([
     { $unwind: "$hashtags" },
     {
@@ -279,77 +280,6 @@ exports.getTrendingHashTags = async (limit) => {
     throw new AppError("There are not hashtags available");
   }
   return trendingHashtags;
-};
-
-// suggest loggedIn user to follow other users
-exports.suggestToFollow = async (user_id, limit) => {
-  if (!user_id) throw new AppError("please provide userId");
-
-  // 1. Get the logged in user's followings list
-  const me = await User.findById(user_id).select("followings");
-  if (!me) throw new AppError("User not found", 404);
-
-  const myFollowings = me.followings || [];
-
-  // aggregate suggestions
-  const suggestions = User.aggregate([
-    { $match: { _id: { $in: myFollowings } } }, // only considering the people user follow
-    { $unwind: "$followings" }, // unwind the following
-    {
-      $group: {
-        _id: "$followings",
-        count: { $sum: 1 }, // counts how many mutuals follow them
-      },
-    },
-    {
-      $match: {
-        _id: { $nin: [...myFollowings, user_id] }, // exclude user and others whom he already follow
-      },
-    },
-    { $sort: { count: -1 } },
-    { $limit: limit },
-    {
-      $lookup: {
-        from: "users",
-        localField: "_id",
-        foreignField: "_id",
-        as: "user",
-      },
-    },
-    { $unwind: "$user" },
-    {
-      $project: {
-        _id: 0,
-        userId: "$_id",
-        username: "$user.username",
-        mutualCount: "$count",
-      },
-    },
-  ]);
-
-  return suggestions;
-};
-
-//   Follow Management
-exports.startsFollowing = async (user_id, account_id) => {
-  if (!account_id) throw new AppError("Provide the account id to follow", 400);
-  if (user_id === account_id)
-    throw new AppError("You cannot follow yourself", 400);
-
-  // Update both users
-  const updatedUser = await User.findByIdAndUpdate(
-    user_id,
-    { $addToSet: { followings: account_id } },
-    { new: true }
-  );
-
-  await User.findByIdAndUpdate(
-    account_id,
-    { $addToSet: { followers: user_id } },
-    { new: true }
-  );
-
-  return updatedUser;
 };
 
 //  Post Deletion

@@ -12,4 +12,9 @@ Router.get("/followers", userController.getAllFollowers);
 Router.get("/getUser/:userId", userController.getUserById);
 Router.get("/getMe", userController.getMe);
 
+// Follow management
+Router.patch("/startFollowing/:id", userController.startFollowing);
+Router.patch("/stopFollowing/:id", userController.stopFollowing);
+Router.get("/suggestionToFollow", userController.getSuggestionsToFollow);
+
 module.exports = Router;

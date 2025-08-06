@@ -6,21 +6,6 @@ const User = require("./../models/user.model");
 // get all the users
 exports.getAllUsers = userFactory.getAllFactory(User);
 
-// get the user's whom the loggedIn user follows
-exports.getAllFollowedUsers = async (req, res, next) => {
-  const user_id = req.user._id;
-
-  // 1. Get the current user with user_id
-  const user = await User.findById(user_id);
-
-  // 2. use factory with applied filters
-  const factory = userFactory.getAllFactory(User, {
-    defaultFilter: { _id: { $in: user.followings } },
-  });
-
-  return factory(req, res, next);
-};
-
 exports.getAllFollowers = async (req, res, next) => {
   // get the current user
   const user_id = req.user._id;
@@ -52,5 +37,65 @@ exports.getMe = catchAsync(async (req, res, next) => {
   res.status(200).json({
     status: "success",
     data: user,
+  });
+});
+
+// following management
+
+exports.getAllFollowedUsers = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+
+  // 1. Get the current user with user_id
+  const user = await User.findById(user_id);
+
+  // 2. use factory with applied filters
+  const factory = userFactory.getAllFactory(User, {
+    defaultFilter: { _id: { $in: user.followings } },
+  });
+
+  return factory(req, res, next);
+});
+
+exports.startFollowing = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const account_id = req.params.id;
+
+  const { curUser, accountUser } = await userService.startsFollowing(
+    user_id,
+    account_id
+  );
+
+  res.status(200).json({
+    status: "success",
+    message: `You started following ${accountUser.username}`,
+    data: curUser,
+  });
+});
+
+exports.stopFollowing = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const account_id = req.params.id;
+
+  const { curUser, accountUser } = await userService.stopFollowing(
+    user_id,
+    account_id
+  );
+
+  res.status(200).json({
+    status: "success",
+    message: `You stopped following ${accountUser.username}`,
+    data: curUser,
+  });
+});
+
+exports.getSuggestionsToFollow = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const limit = req.query.limit || 10;
+
+  const suggestions = await userService.suggestToFollow(user_id, limit);
+
+  res.status(200).json({
+    status: "success",
+    data: suggestions,
   });
 });

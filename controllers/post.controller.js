@@ -156,39 +156,13 @@ exports.getFollowingPosts = async (req, res, next) => {
 
 // get trending hashtags
 exports.getTrendingHashtags = catchAsync(async (req, res, next) => {
-  const limits = req.query.limit || 10;
+  const limits = req.query.limit || 5;
+  console.log(req.query);
   const tags = await postService.getTrendingHashTags(limits);
 
   res.status(200).json({
     status: "success",
     data: tags,
-  });
-});
-
-exports.getSuggestionsToFollow = catchAsync(async (req, res, next) => {
-  const user_id = req.user._id;
-  const limit = req.query.limit || 10;
-
-  const suggestions = await postService.suggestToFollow(user_id, limit);
-
-  res.status(200).json({
-    status: "success",
-    data: suggestions,
-  });
-});
-
-//  Follow Management
-// Start following a user
-exports.startFollowing = catchAsync(async (req, res, next) => {
-  const user_id = req.user._id;
-  const account_id = req.params.id;
-
-  const user = await postService.startsFollowing(user_id, account_id);
-
-  res.status(200).json({
-    status: "success",
-    message: `You started following ${account_id}`,
-    data: user,
   });
 });
 
