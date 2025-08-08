@@ -80,6 +80,30 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "images/default_profile.jpg",
     },
+    coverPicture: {
+      type: String,
+      default: "images/default_cover.jpg",
+    },
+    bio: {
+      type: String,
+      maxlength: [150, "Bio cannot exceed 160 characters"],
+      default: "",
+    },
+    location: {
+      type: String,
+      maxlength: [100, "Location cannot exceed 100 characters"],
+      default: "",
+    },
+    website: {
+      type: String,
+      validate: {
+        validator: function (val) {
+          return validator.isURL(val);
+        },
+        message: "Invalid URL format",
+      },
+      default: "",
+    },
   },
   {
     timestamps: true, // Automatically add createdAt and updatedAt fields

@@ -126,3 +126,23 @@ exports.suggestToFollow = async (user_id, limit) => {
 
   return suggestions;
 };
+
+// exports.editProfile = async (user_id, updates) => {
+//   if (!updates || Object.keys(updates).length === 0) {
+//     throw new AppError("No updates provided", 400);
+//   }
+
+//   const user = await User.findByIdAndUpdate(user_id, updates, {
+//     new: true,
+//     runValidators: true,
+//   });
+
+//   if (updates.profilePicture) {
+//   }
+
+//   if (!user) {
+//     throw new AppError("User not found", 404);
+//   }
+
+//   return user;
+// };

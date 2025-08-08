@@ -119,13 +119,12 @@ exports.getUserPosts = catchAsync(async (req, res, next) => {
 // Get my own posts
 exports.getMyPosts = catchAsync(async (req, res, next) => {
   const user_id = req.user._id;
-  const posts = await postService.getMyPosts(user_id, req);
 
-  res.status(200).json({
-    status: "success",
-    length: posts.length,
-    data: posts,
+  const factory = Factory.getAllFactory(Post, {
+    defaultFilter: { user_id: user_id },
   });
+
+  return factory(req, res, next);
 });
 
 // Get replies for a post

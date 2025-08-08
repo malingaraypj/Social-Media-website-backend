@@ -110,3 +110,15 @@ exports.getAllLikedPosts = catchAsync(async (req, res, next) => {
 
   return factory;
 });
+
+// exports.editProfile = catchAsync(async (req, res, next) => {
+//   const user_id = req.user._id;
+//   const updates = req.body;
+
+//   const updatedUser = await userService.updatedUser(user_id, updates);
+
+//   res.status(200).json({
+//     status: "success",
+//     data: updatedUser,
+//   });
+// });

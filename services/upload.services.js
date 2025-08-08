@@ -25,6 +25,18 @@ const storage = multer.diskStorage({
   filename: filename,
 });
 
-const upload = multer({ storage });
+const fileFilter = (req, file, cb) => {
+  // accept only images and videos
+  if (
+    file.mimetype.startsWith("image/") ||
+    file.mimetype.startsWith("video/")
+  ) {
+    cb(null, true);
+  } else {
+    cb(new Error("Unsupported file type"), false);
+  }
+};
+
+const upload = multer({ storage, fileFilter });
 
 module.exports = upload;

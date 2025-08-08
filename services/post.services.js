@@ -220,9 +220,9 @@ exports.getPost = async (post_id) => {
   const post = await Post.findById(post_id);
   if (!post) throw new AppError("Post not found", 404);
 
-  await post.populate("user parent_post mentions");
-  await post.populate({ path: "replies", populate: { path: "user" } });
-  await post.populate({ path: "retweets", populate: { path: "user" } });
+  await post.populate("user_id parent_post mentions");
+  await post.populate({ path: "replies", populate: { path: "user_id" } });
+  await post.populate({ path: "retweets" });
 
   return post;
 };
@@ -246,17 +246,6 @@ exports.getUserPosts = async (user_id) => {
   return posts;
 };
 
-// Get logged-in user's posts with filters
-exports.getMyPosts = async (user_id, req) => {
-  const features = new ApiFeatures(Post.find({ user: user_id }), req.query)
-    .filter()
-    .sort()
-    .limitFields()
-    .paginate();
-
-  return await features.query;
-};
-
 // Get following users' posts
 exports.getFollowingPosts = async (user_id) => {
   const user = await User.findById(user_id).select("followings").lean();
@@ -270,7 +259,7 @@ exports.getFollowingPosts = async (user_id) => {
     .paginate()
     .sort();
 
-  const posts = await ApiFeatures.query;
+  const posts = await api_features.query;
   return posts || [];
 };
 
@@ -291,9 +280,6 @@ exports.getTrendingPosts = async () => {
     { $sort: { engagement: -1 } },
     { $limit: 10 },
   ]);
-
-  if (trendingPosts.length === 0)
-    throw new AppError("No trending posts found", 404);
 
   return trendingPosts;
 };
@@ -319,9 +305,6 @@ exports.getTrendingHashTags = async (limit) => {
     },
   ]);
 
-  if (!trendingHashtags || trendingHashtags.length == 0) {
-    throw new AppError("There are not hashtags available");
-  }
   return trendingHashtags;
 };
 
