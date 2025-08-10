@@ -157,7 +157,7 @@ exports.getFollowingPosts = async (req, res, next) => {
 
   // 2. get all posts with filters
   const factory = Factory.getAllFactory(Post, {
-    defaultFilter: { user: { $in: user.followings } },
+    defaultFilter: { user_id: { $in: user.followings } },
   });
 
   return factory(req, res, next);
