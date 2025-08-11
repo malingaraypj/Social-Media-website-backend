@@ -10,35 +10,34 @@ const Post = require("../models/post.model");
 // Post Creation & Interaction
 // Create a new post
 exports.createPost = catchAsync(async (req, res, next) => {
-  const { content, visibility, retweet_post } = req.body;
+  const { content } = req.body;
   const user_id = req.user._id;
   const file = req.file;
 
-  const post = await postService.createPost(
-    content,
-    file,
-    visibility,
-    retweet_post,
-    user_id
-  );
+  const post = await postService.createPost(content, file, user_id);
 
   res.status(201).json({
     status: "success",
-    post,
+    data: post,
   });
 });
 
 // Reply to a post
 exports.replyPost = catchAsync(async (req, res, next) => {
   const parent_post_id = req.params.parent_post_id;
-  const replyDetails = req.body;
+  console.log(req.body);
+  const { content } = req.body;
+  const file = req.file;
   const user_id = req.user._id;
 
   const post = await postService.replyPost(
     parent_post_id,
-    replyDetails,
+    content,
+    file,
     user_id
   );
+
+  console.log(post);
 
   res.status(200).json({
     status: "success",
@@ -51,7 +50,15 @@ exports.likePost = catchAsync(async (req, res, next) => {
   const post_id = req.params.post_id;
   const user_id = req.user._id;
 
-  const result = await postService.likePost(post_id, user_id);
+  const post = await Post.findById(post_id);
+  const isLiked = post.likes.includes(user_id);
+
+  let result;
+  if (isLiked) {
+    result = await postService.unlikePost(post_id, user_id);
+  } else {
+    result = await postService.likePost(post_id, user_id);
+  }
 
   res.status(200).json({ result });
 });

@@ -10,7 +10,11 @@ Router.use(protect);
 
 // post creation and interaction routes
 Router.post("/newPost", upload.single("file"), postController.createPost);
-Router.post("/replyPost/:parent_post_id", postController.replyPost);
+Router.post(
+  "/replyPost/:parent_post_id",
+  upload.single("file"),
+  postController.replyPost
+);
 Router.post("/retweet/:post_id", postController.retweetPost);
 
 // post following routes

@@ -30,13 +30,7 @@ async function extractMentions(content) {
 //  Post Creation & Interaction (CRUD)
 
 // Create a new post
-exports.createPost = async (
-  content,
-  file,
-  visibility,
-  retweet_post,
-  user_id
-) => {
+exports.createPost = async (content, file, user_id) => {
   if (!content && !file)
     throw new AppError("Content or media is required", 400);
 
@@ -64,8 +58,8 @@ exports.createPost = async (
     media,
     hashtags,
     mentions,
-    visibility: visibility || "public",
-    parent_post: retweet_post || null,
+    visibility: "public",
+    parent_post: null,
   });
 
   if (!post) throw new AppError("Post creation failed", 500);
@@ -74,36 +68,24 @@ exports.createPost = async (
   await User.findByIdAndUpdate(
     user_id,
     { $push: { posts: post._id } },
-    { new: true }
+    { new: true, runValidators: true }
   );
 
   return post;
 };
 
 // Reply to a post
-exports.replyPost = async (parent_post_id, replyDetails, user_id) => {
-  const { content, media } = replyDetails;
-  const hashtags = extractedHashtags(content);
-  const mentions = await extractMentions(content);
+exports.replyPost = async (parent_post_id, content, file, user_id) => {
+  const post = await this.createPost(content, file, user_id);
 
-  const post = await Post.create({
-    user: user_id,
-    content,
-    media: media ?? [],
-    hashtags,
-    mentions,
-    visibility: replyDetails.visibility ?? "public",
-    parent_post: parent_post_id,
-  });
+  // update parent post's reply list
+  const updatedPost = await Post.findByIdAndUpdate(
+    parent_post_id,
+    { $push: { replies: post._id } },
+    { new: true, runValidators: true }
+  );
 
-  if (!post) throw new AppError("Post creation failed", 500);
-
-  // Update parent post's replies
-  await Post.findByIdAndUpdate(parent_post_id, {
-    $push: { replies: post._id },
-  });
-
-  return post;
+  return updatedPost;
 };
 
 // Retweet a post
@@ -165,7 +147,7 @@ exports.likePost = async (post_id, user_id) => {
     }
   );
 
-  await Post.findByIdAndUpdate(
+  const updatedPost = await Post.findByIdAndUpdate(
     post_id,
     {
       $addToSet: { likes: user_id },
@@ -175,7 +157,11 @@ exports.likePost = async (post_id, user_id) => {
     }
   );
 
-  return { success: true, message: "Post liked successfully" };
+  return {
+    success: true,
+    message: "Post liked successfully",
+    data: updatedPost,
+  };
 };
 
 // unlike a post
@@ -196,11 +182,15 @@ exports.unlikePost = async (post_id, user_id) => {
     $pull: { likedPosts: { post_id: post_id } },
   });
 
-  await Post.findByIdAndUpdate(post_id, {
+  const updatedPost = await Post.findByIdAndUpdate(post_id, {
     $pull: { likes: user_id },
   });
 
-  return { success: true, message: "Post unliked successfully" };
+  return {
+    success: true,
+    message: "Post unliked successfully",
+    data: updatedPost,
+  };
 };
 
 //  Post Retrieval
