@@ -30,7 +30,7 @@ async function extractMentions(content) {
 //  Post Creation & Interaction (CRUD)
 
 // Create a new post
-exports.createPost = async (content, file, user_id) => {
+exports.createPost = async (content, file, user_id, type) => {
   if (!content && !file)
     throw new AppError("Content or media is required", 400);
 
@@ -58,6 +58,7 @@ exports.createPost = async (content, file, user_id) => {
     media,
     hashtags,
     mentions,
+    is_repost: type === "repost",
     visibility: "public",
     parent_post: null,
   });
@@ -76,7 +77,7 @@ exports.createPost = async (content, file, user_id) => {
 
 // Reply to a post
 exports.replyPost = async (parent_post_id, content, file, user_id) => {
-  const post = await this.createPost(content, file, user_id);
+  const post = await this.createPost(content, file, user_id, "repost");
 
   // update parent post's reply list
   const updatedPost = await Post.findByIdAndUpdate(
@@ -192,8 +193,6 @@ exports.unlikePost = async (post_id, user_id) => {
     data: updatedPost,
   };
 };
-
-//  Post Retrieval
 
 // Get all posts with filters
 exports.getAllPosts = async (req) => {

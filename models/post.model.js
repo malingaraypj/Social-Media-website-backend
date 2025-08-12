@@ -55,6 +55,10 @@ const postSchema = new Schema(
       type: Boolean,
       default: false,
     },
+    is_repost: {
+      type: Boolean,
+      default: false,
+    },
     media: [
       {
         url: {
