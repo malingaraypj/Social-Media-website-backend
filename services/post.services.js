@@ -30,20 +30,24 @@ async function extractMentions(content) {
 //  Post Creation & Interaction (CRUD)
 
 // Create a new post
-exports.createPost = async (content, file, user_id, type) => {
-  if (!content && !file)
+exports.createPost = async (content, image, video, user_id, type) => {
+  if (!content && !(image || video))
     throw new AppError("Content or media is required", 400);
 
   // Prepare media array
   const media = [];
-  if (file) {
-    const type = file.mimetype.startsWith("image")
-      ? "image"
-      : file.mimetype.startsWith("video")
-      ? "video"
-      : "gif";
+  if (image) {
+    media.push({
+      url: image.path,
+      type: image.mimetype.startsWith("image") ? "image" : null,
+    });
+  }
 
-    media.push({ url: file.path, type });
+  if (video) {
+    media.push({
+      url: video.path,
+      type: video.mimetype.startsWith("video") ? "video" : null,
+    });
   }
 
   const hashtags = extractedHashtags(content || "");
@@ -58,7 +62,7 @@ exports.createPost = async (content, file, user_id, type) => {
     media,
     hashtags,
     mentions,
-    is_repost: type === "repost",
+    is_reply: type === "reply",
     visibility: "public",
     parent_post: null,
   });
@@ -76,8 +80,8 @@ exports.createPost = async (content, file, user_id, type) => {
 };
 
 // Reply to a post
-exports.replyPost = async (parent_post_id, content, file, user_id) => {
-  const post = await this.createPost(content, file, user_id, "repost");
+exports.replyPost = async (parent_post_id, content, image, video, user_id) => {
+  const post = await this.createPost(content, image, video, user_id, "reply");
 
   // update parent post's reply list
   const updatedPost = await Post.findByIdAndUpdate(

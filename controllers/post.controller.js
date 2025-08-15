@@ -12,9 +12,10 @@ const Post = require("../models/post.model");
 exports.createPost = catchAsync(async (req, res, next) => {
   const { content } = req.body;
   const user_id = req.user._id;
-  const file = req.file;
+  const image = req.files["image"]?.[0];
+  const video = req.files["video"]?.[0];
 
-  const post = await postService.createPost(content, file, user_id);
+  const post = await postService.createPost(content, image, video, user_id);
 
   res.status(201).json({
     status: "success",
@@ -25,19 +26,20 @@ exports.createPost = catchAsync(async (req, res, next) => {
 // Reply to a post
 exports.replyPost = catchAsync(async (req, res, next) => {
   const parent_post_id = req.params.parent_post_id;
-  console.log(req.body);
   const { content } = req.body;
-  const file = req.file;
+
+  const image = req.files["image"]?.[0];
+  const video = req.files["video"]?.[0];
+
   const user_id = req.user._id;
 
   const post = await postService.replyPost(
     parent_post_id,
     content,
-    file,
+    image,
+    video,
     user_id
   );
-
-  console.log(post);
 
   res.status(200).json({
     status: "success",
@@ -137,13 +139,14 @@ exports.getMyPosts = catchAsync(async (req, res, next) => {
 // Get replies for a post
 exports.getPostReplies = catchAsync(async (req, res, next) => {
   const post_id = req.params.post_id;
-  const replies = await postService.getPostReplies(post_id);
 
-  res.status(200).json({
-    status: "success",
-    length: replies.length,
-    data: replies,
+  const parentPost = await Post.findById(post_id);
+
+  const factory = Factory.getAllFactory(Post, {
+    defaultFilter: { _id: { $in: parentPost.replies } },
   });
+
+  return factory(req, res, next);
 });
 
 // Get trending posts

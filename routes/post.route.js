@@ -9,10 +9,20 @@ const Router = express.Router();
 Router.use(protect);
 
 // post creation and interaction routes
-Router.post("/newPost", upload.single("file"), postController.createPost);
+Router.post(
+  "/newPost",
+  upload.fields([
+    { name: "image", maxCount: 1 },
+    { name: "video", maxCount: 1 },
+  ]),
+  postController.createPost
+);
 Router.post(
   "/replyPost/:parent_post_id",
-  upload.single("file"),
+  upload.fields([
+    { name: "image", maxCount: 1 },
+    { name: "video", maxCount: 1 },
+  ]),
   postController.replyPost
 );
 Router.post("/retweet/:post_id", postController.retweetPost);

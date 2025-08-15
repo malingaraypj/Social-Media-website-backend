@@ -55,7 +55,7 @@ const postSchema = new Schema(
       type: Boolean,
       default: false,
     },
-    is_repost: {
+    is_reply: {
       type: Boolean,
       default: false,
     },
