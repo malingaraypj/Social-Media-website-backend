@@ -2,6 +2,7 @@ const Post = require("./../models/post.model");
 const AppError = require("../utils/appError");
 const User = require("../models/user.model");
 const ApiFeatures = require("./../utils/api_features");
+const mongoose = require("mongoose");
 
 // Helper functions to extract hashtags and mentions
 function extractedHashtags(content) {
@@ -27,26 +28,43 @@ async function extractMentions(content) {
   return mentioned_users;
 }
 
+const encodeUrl = (url) => {
+  return encodeURIComponent(url);
+};
+
 //  Post Creation & Interaction (CRUD)
 
 // Create a new post
-exports.createPost = async (content, image, video, user_id, type) => {
-  if (!content && !(image || video))
+exports.createPost = async (
+  content,
+  host,
+  images = [],
+  videos = [],
+  user_id,
+  type
+) => {
+  if (!content && !(images || videos))
     throw new AppError("Content or media is required", 400);
 
   // Prepare media array
   const media = [];
-  if (image) {
-    media.push({
-      url: image.path,
-      type: image.mimetype.startsWith("image") ? "image" : null,
+  if (images.length > 0) {
+    images.map((image) => {
+      const safeFilename = encodeUrl(image.filename); // escape spaces
+      const fileUrl = `${host}/uploads/images/${safeFilename}`;
+      media.push({
+        url: fileUrl,
+        type: image.mimetype.startsWith("image") ? "image" : null,
+      });
     });
   }
 
-  if (video) {
-    media.push({
-      url: video.path,
-      type: video.mimetype.startsWith("video") ? "video" : null,
+  if (videos) {
+    videos.map((video) => {
+      media.push({
+        url: `uploads/videos/${video.filename}`,
+        type: video.mimetype.startsWith("video") ? "video" : null,
+      });
     });
   }
 
@@ -80,8 +98,22 @@ exports.createPost = async (content, image, video, user_id, type) => {
 };
 
 // Reply to a post
-exports.replyPost = async (parent_post_id, content, image, video, user_id) => {
-  const post = await this.createPost(content, image, video, user_id, "reply");
+exports.replyPost = async (
+  parent_post_id,
+  content,
+  host,
+  images,
+  videos,
+  user_id
+) => {
+  const post = await this.createPost(
+    content,
+    host,
+    images,
+    videos,
+    user_id,
+    "reply"
+  );
 
   // update parent post's reply list
   const updatedPost = await Post.findByIdAndUpdate(
@@ -196,6 +228,35 @@ exports.unlikePost = async (post_id, user_id) => {
     message: "Post unliked successfully",
     data: updatedPost,
   };
+};
+
+// save a post
+exports.savePost = async (user_id, post_id) => {
+  if (!user_id || !post_id)
+    throw new AppError("userid or postid is missing", 400);
+
+  const userObjectId = new mongoose.Types.ObjectId(user_id);
+  const postObjectId = new mongoose.Types.ObjectId(post_id);
+
+  // update post
+  const post = await Post.findByIdAndUpdate(
+    postObjectId,
+    { $addToSet: { savedBy: userObjectId } },
+    { new: true, runValidators: true }
+  );
+
+  if (!post) throw new AppError("Post doesn't exist", 404);
+
+  // update user
+  const user = await User.findByIdAndUpdate(
+    userObjectId,
+    { $addToSet: { savedPosts: postObjectId } },
+    { new: true, runValidators: true, projection: { savedPosts: 1 } }
+  );
+
+  if (!user) throw new AppError("User not found", 404);
+
+  return user.savedPosts;
 };
 
 // Get all posts with filters

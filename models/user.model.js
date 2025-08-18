@@ -64,6 +64,18 @@ const userSchema = new mongoose.Schema(
         ref: "Post",
       },
     ],
+    savedPosts: [
+      {
+        post_id: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Post",
+        },
+        savedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
     likedPosts: [
       {
         post_id: {
@@ -123,6 +135,10 @@ userSchema.virtual("following_count").get(function () {
 
 userSchema.virtual("post_count").get(function () {
   return this.posts?.length || 0;
+});
+
+userSchema.virtual("saved_post_count").get(function () {
+  return this.savedPosts?.length || 0;
 });
 
 // Middleware to hash password and handle confirmPassword

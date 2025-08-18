@@ -12,16 +12,16 @@ Router.use(protect);
 Router.post(
   "/newPost",
   upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "video", maxCount: 1 },
+    { name: "image", maxCount: 5 },
+    { name: "video", maxCount: 5 },
   ]),
   postController.createPost
 );
 Router.post(
   "/replyPost/:parent_post_id",
   upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "video", maxCount: 1 },
+    { name: "image", maxCount: 5 },
+    { name: "video", maxCount: 5 },
   ]),
   postController.replyPost
 );
@@ -42,6 +42,7 @@ Router.get("/:post_id/replies", postController.getPostReplies);
 // post interaction routes
 Router.patch("/likePost/:post_id", postController.likePost);
 Router.patch("/unlikePost/:post_id", postController.unlikePost);
+Router.patch("/savePost/:post_id", postController.savePost);
 
 // post deletion routes
 Router.delete("/deleteAllPosts", postController.deleteAllPosts);

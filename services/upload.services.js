@@ -14,9 +14,10 @@ const destination = function (req, file, cb) {
   }
 };
 
-const filename = function (req, file, cb) {
-  // create a unique filename
-  const uniqueName = `${Date.now()}-${file.originalname}`;
+const filename = (req, file, cb) => {
+  const ext = path.extname(file.originalname);
+  const name = path.basename(file.originalname, ext).replace(/\s+/g, "-"); // replace spaces
+  const uniqueName = `${Date.now()}-${name}${ext}`;
   cb(null, uniqueName);
 };
 

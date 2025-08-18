@@ -12,10 +12,17 @@ const Post = require("../models/post.model");
 exports.createPost = catchAsync(async (req, res, next) => {
   const { content } = req.body;
   const user_id = req.user._id;
-  const image = req.files["image"]?.[0];
-  const video = req.files["video"]?.[0];
+  const images = req.files["image"];
+  const videos = req.files["video"];
+  const host = req.protocol + "://" + req.get("host");
 
-  const post = await postService.createPost(content, image, video, user_id);
+  const post = await postService.createPost(
+    content,
+    host,
+    images,
+    videos,
+    user_id
+  );
 
   res.status(201).json({
     status: "success",
@@ -28,16 +35,18 @@ exports.replyPost = catchAsync(async (req, res, next) => {
   const parent_post_id = req.params.parent_post_id;
   const { content } = req.body;
 
-  const image = req.files["image"]?.[0];
-  const video = req.files["video"]?.[0];
+  const images = req.files["image"];
+  const videos = req.files["video"];
+  const host = req.protocol + "://" + req.get("host");
 
   const user_id = req.user._id;
 
   const post = await postService.replyPost(
     parent_post_id,
     content,
-    image,
-    video,
+    host,
+    images,
+    videos,
     user_id
   );
 
@@ -86,6 +95,18 @@ exports.retweetPost = catchAsync(async (req, res, next) => {
     status: "success",
     message: result.message,
     data: result.retweet,
+  });
+});
+
+exports.savePost = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const { post_id } = req.params;
+
+  const posts = await postService.savePost(user_id, post_id);
+
+  res.status(200).json({
+    status: "success",
+    data: posts,
   });
 });
 
@@ -176,7 +197,6 @@ exports.getFollowingPosts = async (req, res, next) => {
 // get trending hashtags
 exports.getTrendingHashtags = catchAsync(async (req, res, next) => {
   const limits = req.query.limit || 5;
-  console.log(req.query);
   const tags = await postService.getTrendingHashTags(limits);
 
   res.status(200).json({

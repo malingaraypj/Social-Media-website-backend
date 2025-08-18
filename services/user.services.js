@@ -1,6 +1,7 @@
 const User = require("../models/user.model");
-const Post = require("../routes/user.route");
+const Post = require("../models/post.model");
 const AppError = require("../utils/appError");
+const mongoose = require("mongoose");
 
 exports.getUserById = async (userId) => {
   if (!userId) {

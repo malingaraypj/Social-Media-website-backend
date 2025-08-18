@@ -84,6 +84,12 @@ const postSchema = new Schema(
         ref: "User",
       },
     ],
+    savedBy: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   {
     timestamps: true,
@@ -104,6 +110,10 @@ postSchema.virtual("retweets_count").get(function () {
 
 postSchema.virtual("reply_count").get(function () {
   return this.replies.length;
+});
+
+postSchema.virtual("saved_count").get(function () {
+  return this.savedBy.length;
 });
 
 // pre save middleware
