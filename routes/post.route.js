@@ -35,6 +35,8 @@ Router.get("/", postController.getAllPosts);
 Router.get("/myPosts", postController.getMyPosts);
 Router.get("/userPosts", postController.getUserPosts);
 Router.get("/trendingPosts", postController.getTrendingPosts);
+Router.get("/allSavedPosts", postController.getUserBookMarks);
+Router.get("/allLikedPosts", postController.getLikedPosts);
 Router.get("/trendingHashtags", postController.getTrendingHashtags);
 Router.get("/:post_id", postController.getPost);
 Router.get("/:post_id/replies", postController.getPostReplies);
@@ -43,6 +45,7 @@ Router.get("/:post_id/replies", postController.getPostReplies);
 Router.patch("/likePost/:post_id", postController.likePost);
 Router.patch("/unlikePost/:post_id", postController.unlikePost);
 Router.patch("/savePost/:post_id", postController.savePost);
+Router.patch("/unsave/:post_id", postController.unsavePost);
 
 // post deletion routes
 Router.delete("/deleteAllPosts", postController.deleteAllPosts);

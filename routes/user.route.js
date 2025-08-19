@@ -18,6 +18,9 @@ Router.patch("/startFollowing/:id", userController.startFollowing);
 Router.patch("/stopFollowing/:id", userController.stopFollowing);
 Router.get("/suggestionToFollow", userController.getSuggestionsToFollow);
 
+// user interactions
+Router.patch("/unsaveAllPosts", userController.unsaveAllPosts);
+
 // User profile picture upload
 // Router.patch("/editProfile", userController.editProfile);
 // Router.patch(

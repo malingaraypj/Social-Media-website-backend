@@ -111,6 +111,17 @@ exports.getAllLikedPosts = catchAsync(async (req, res, next) => {
   return factory;
 });
 
+exports.unsaveAllPosts = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+
+  const user = await userService.unsaveAllPosts(user_id);
+
+  res.status(200).json({
+    status: "success",
+    data: user,
+  });
+});
+
 // exports.editProfile = catchAsync(async (req, res, next) => {
 //   const user_id = req.user._id;
 //   const updates = req.body;

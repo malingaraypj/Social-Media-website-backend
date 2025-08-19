@@ -125,6 +125,8 @@ exports.replyPost = async (
   return updatedPost;
 };
 
+// user interactions
+
 // Retweet a post
 exports.retweetPost = async (post_id, user_id) => {
   if (!post_id || !user_id)
@@ -250,13 +252,49 @@ exports.savePost = async (user_id, post_id) => {
   // update user
   const user = await User.findByIdAndUpdate(
     userObjectId,
-    { $addToSet: { savedPosts: postObjectId } },
+    { $addToSet: { savedPosts: { post_id: postObjectId } } },
     { new: true, runValidators: true, projection: { savedPosts: 1 } }
   );
 
   if (!user) throw new AppError("User not found", 404);
 
   return user.savedPosts;
+};
+
+exports.unsavePost = async (user_id, post_id) => {
+  if (!user_id || !post_id) {
+    throw new AppError("Both user_id and post_id are required", 400);
+  }
+
+  const postObjectId = mongoose.Types.ObjectId.createFromHexString(post_id);
+
+  // Check if post exists first
+  const post = await Post.findById(postObjectId);
+  if (!post) throw new AppError("Post not found", 404);
+
+  // Check if user exists
+  const user = await User.findById(user_id);
+  if (!user) throw new AppError("User not found", 404);
+
+  // Update post's savedBy array
+  const updatedPost = await Post.findByIdAndUpdate(
+    postObjectId,
+    { $pull: { savedBy: user_id } },
+    { new: true, runValidators: true }
+  );
+
+  // Update user's savedPosts array
+  await User.findByIdAndUpdate(
+    user_id,
+    {
+      $pull: {
+        savedPosts: { post_id: postObjectId },
+      },
+    },
+    { runValidators: true }
+  );
+
+  return updatedPost;
 };
 
 // Get all posts with filters
@@ -297,6 +335,20 @@ exports.getUserPosts = async (user_id) => {
   if (!user_id) throw new AppError("User id is not provided");
 
   const posts = await Post.find({ user: user_id }).sort({ createdAt: -1 });
+  return posts;
+};
+
+exports.getUserBookmarks = async (user_id) => {
+  if (!user_id) throw new AppError("User id is not provided");
+
+  // get the id's of posts bookmarked by user
+  const user = await User.findById(user_id);
+
+  const postsIDs = user.map((item) => item.savedPosts);
+
+  const posts = await Post.find({ _id: { $in: postsIDs } }).sort({
+    createdAt: -1,
+  });
   return posts;
 };
 

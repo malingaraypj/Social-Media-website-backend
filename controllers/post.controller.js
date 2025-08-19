@@ -98,6 +98,7 @@ exports.retweetPost = catchAsync(async (req, res, next) => {
   });
 });
 
+// save a post
 exports.savePost = catchAsync(async (req, res, next) => {
   const user_id = req.user._id;
   const { post_id } = req.params;
@@ -107,6 +108,19 @@ exports.savePost = catchAsync(async (req, res, next) => {
   res.status(200).json({
     status: "success",
     data: posts,
+  });
+});
+
+// unsave a post
+exports.unsavePost = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const { post_id } = req.params;
+
+  const post = await postService.unsavePost(user_id, post_id);
+
+  res.status(200).json({
+    status: "success",
+    data: post,
   });
 });
 
@@ -144,6 +158,37 @@ exports.getUserPosts = catchAsync(async (req, res, next) => {
     length: posts.length,
     data: posts,
   });
+});
+
+// get user bookmarked posts
+exports.getUserBookMarks = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+
+  // get the id's of posts bookmarked by user
+  const user = await User.findById(user_id);
+
+  if (!user) throw new AppError("user doesn't exist", 400);
+
+  const postsIDs = user.savedPosts.map((item) => item.post_id);
+  const factory = Factory.getAllFactory(Post, {
+    defaultFilter: { _id: { $in: postsIDs } },
+  });
+
+  return factory(req, res, next);
+});
+// Get all posts liked by loggedIn user
+exports.getLikedPosts = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+
+  const user = await User.findById(user_id);
+  // extract ids of posts liked by user
+  const postIDs = user.likedPosts.map((item) => item.post_id);
+
+  const factory = Factory.getAllFactory(Post, {
+    defaultFilter: { _id: { $in: postIDs } },
+  });
+
+  return factory(req, res, next);
 });
 
 // Get my own posts

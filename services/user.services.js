@@ -128,6 +128,35 @@ exports.suggestToFollow = async (user_id, limit) => {
   return suggestions;
 };
 
+exports.unsaveAllPosts = async (user_id) => {
+  if (!user_id) throw new AppError("please provide userid", 400);
+
+  // check if user exists
+  const user = await User.findById(user_id).select("savedPosts");
+
+  if (user.savedPosts?.length == 0) {
+    return user;
+  }
+
+  // extract post ids from savedPosts array
+  const postIds = user.savedPosts.map((item) => item.post_id);
+
+  // Remove user from all saved posts
+  await Post.updateMany(
+    { _id: { $in: postIds } },
+    { $pull: { savedBy: user_id } }
+  );
+
+  // clear user's saved posts array
+  const updatedUser = await User.findByIdAndUpdate(
+    user_id,
+    { $set: { savedPosts: [] } },
+    { new: true, runValidators: true }
+  );
+
+  return updatedUser;
+};
+
 // exports.editProfile = async (user_id, updates) => {
 //   if (!updates || Object.keys(updates).length === 0) {
 //     throw new AppError("No updates provided", 400);

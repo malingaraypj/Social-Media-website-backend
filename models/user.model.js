@@ -108,17 +108,18 @@ const userSchema = new mongoose.Schema(
     },
     website: {
       type: String,
+      default: "",
       validate: {
         validator: function (val) {
+          if (!val) return true;
           return validator.isURL(val);
         },
         message: "Invalid URL format",
       },
-      default: "",
     },
   },
   {
-    timestamps: true, // Automatically add createdAt and updatedAt fields
+    timestamps: true,
     toJSON: { virtuals: true, getters: true },
     toObject: { virtuals: true, getters: true },
   }
@@ -138,7 +139,9 @@ userSchema.virtual("post_count").get(function () {
 });
 
 userSchema.virtual("saved_post_count").get(function () {
-  return this.savedPosts?.length || 0;
+  if (!Array.isArray(this.savedPosts)) return 0;
+
+  return this.savedPosts.filter((item) => item.post_id).length;
 });
 
 // Middleware to hash password and handle confirmPassword
@@ -150,13 +153,6 @@ userSchema.pre("save", async function (next) {
 
   this.confirmPassword = undefined;
   next();
-});
-
-userSchema.pre(/^findOne/, function () {
-  this.populate({
-    path: "posts",
-    options: { sort: { createdAt: -1 } },
-  });
 });
 
 // Instance method to compare passwords
