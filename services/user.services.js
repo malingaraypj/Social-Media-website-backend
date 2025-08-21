@@ -157,22 +157,43 @@ exports.unsaveAllPosts = async (user_id) => {
   return updatedUser;
 };
 
-// exports.editProfile = async (user_id, updates) => {
-//   if (!updates || Object.keys(updates).length === 0) {
-//     throw new AppError("No updates provided", 400);
-//   }
+exports.updateUser = async (user_id, data, profilePic, coverPic) => {
+  const { username, email, DOB, bio, location, website } = data;
 
-//   const user = await User.findByIdAndUpdate(user_id, updates, {
-//     new: true,
-//     runValidators: true,
-//   });
+  if (!user_id) throw new AppError("please provide userId", 400);
 
-//   if (updates.profilePicture) {
-//   }
+  // Create update object with basic fields
+  const updateData = {
+    username,
+    email,
+    DOB,
+    bio,
+    location,
+    website,
+  };
 
-//   if (!user) {
-//     throw new AppError("User not found", 404);
-//   }
+  // Only add profile/cover pictures if new files were uploaded
+  if (profilePic) {
+    updateData.profilePicture = profilePic.path;
+  }
+  if (coverPic) {
+    updateData.coverPicture = coverPic.path;
+  }
 
-//   return user;
-// };
+  // Remove undefined fields
+  Object.keys(updateData).forEach(
+    (key) => updateData[key] === undefined && delete updateData[key]
+  );
+
+  // Update user with new data
+  const user = await User.findByIdAndUpdate(user_id, updateData, {
+    new: true,
+    runValidators: true,
+  });
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  return user;
+};

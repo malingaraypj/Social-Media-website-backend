@@ -7,11 +7,16 @@ exports.getAllFactory = (Model, options = {}) => {
     let query = Model.find(options.defaultFilter || {});
 
     // 2. apply API features
-    const api_features = new ApiFeatures(query, req.query)
+    const api_features = new ApiFeatures(
+      query,
+      req.query,
+      options.searchFields || []
+    )
       .filter()
       .limitFields()
       .paginate()
-      .sort();
+      .sort()
+      .search();
 
     // 3. populating multiple fields
     if (options.populate) {

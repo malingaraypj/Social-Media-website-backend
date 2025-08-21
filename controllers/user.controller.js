@@ -2,6 +2,7 @@ const catchAsync = require("../utils/catchAsync");
 const userService = require("../services/user.services");
 const userFactory = require("../factory/factory");
 const User = require("./../models/user.model");
+const ApiFeatures = require("../utils/api_features");
 
 // get all the users
 exports.getAllUsers = userFactory.getAllFactory(User);
@@ -54,6 +55,18 @@ exports.getAllFollowedUsers = catchAsync(async (req, res, next) => {
   });
 
   return factory(req, res, next);
+});
+
+exports.handleFollowing = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const user = await User.findById(user_id);
+  const isFollow = user.followings.includes(req.params.id);
+
+  if (!isFollow) {
+    this.startFollowing(req, res, next);
+  } else {
+    this.stopFollowing(req, res, next);
+  }
 });
 
 exports.startFollowing = catchAsync(async (req, res, next) => {
@@ -122,14 +135,44 @@ exports.unsaveAllPosts = catchAsync(async (req, res, next) => {
   });
 });
 
-// exports.editProfile = catchAsync(async (req, res, next) => {
-//   const user_id = req.user._id;
-//   const updates = req.body;
+// searching users
+exports.searchUsers = catchAsync(async (req, res, next) => {
+  const query = User.find().setOptions({ virtuals: false });
 
-//   const updatedUser = await userService.updatedUser(user_id, updates);
+  const features = new ApiFeatures(query, req.query, ["username", "email"])
+    .filter()
+    .search()
+    .limitFields()
+    .paginate();
 
-//   res.status(200).json({
-//     status: "success",
-//     data: updatedUser,
-//   });
-// });
+  //execute query and explicitly exclude virtuals
+  const users = await features.query.lean({
+    virtuals: false,
+  });
+
+  res.status(200).json({
+    status: "success",
+    length: users.length,
+    data: users,
+  });
+});
+
+exports.updateUser = catchAsync(async (req, res, next) => {
+  const user_id = req.user._id;
+  const data = req.body;
+  const profilePic = req.files?.profilePicture?.[0];
+  const coverPic = req.files?.coverPicture?.[0];
+
+  const user = await userService.updateUser(
+    user_id,
+    data,
+    profilePic,
+    coverPic
+  );
+
+  res.status(200).json({
+    status: "success",
+    data: user,
+    message: "user updated successfully",
+  });
+});
