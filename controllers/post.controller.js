@@ -10,14 +10,15 @@ const Post = require("../models/post.model");
 // Post Creation & Interaction
 // Create a new post
 exports.createPost = catchAsync(async (req, res, next) => {
-  const { content } = req.body;
+  const { content, categories } = req.body;
   const user_id = req.user._id;
-  const images = req.files["image"];
-  const videos = req.files["video"];
+  const images = req.files && req.files["image"] ? req.files["image"] : null;
+  const videos = req.files && req.files["video"] ? req.files["video"] : null;
   const host = req.protocol + "://" + req.get("host");
 
   const post = await postService.createPost(
     content,
+    categories,
     host,
     images,
     videos,
@@ -29,7 +30,6 @@ exports.createPost = catchAsync(async (req, res, next) => {
     data: post,
   });
 });
-
 // Reply to a post
 exports.replyPost = catchAsync(async (req, res, next) => {
   const parent_post_id = req.params.parent_post_id;
@@ -135,6 +135,17 @@ exports.getAllPosts = catchAsync(async (req, res, next) => {
     length: posts.length,
     data: posts,
   });
+});
+
+// get all posts by category
+exports.getPostsByCategory = catchAsync(async (req, res, next) => {
+  const { categories } = req.query;
+
+  const factory = Factory.getAllFactory(Post, {
+    defaultFilter: { categories: { $elemMatch: { $in: categories } } },
+  });
+
+  return factory(req, res, next);
 });
 
 // Get single post by ID

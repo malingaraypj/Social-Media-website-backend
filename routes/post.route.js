@@ -32,6 +32,7 @@ Router.get("/followingPosts", postController.getFollowingPosts);
 
 // post retrieval routes
 Router.get("/", postController.getAllPosts);
+Router.get("/postsByCategory", postController.getPostsByCategory);
 Router.get("/myPosts", postController.getMyPosts);
 Router.get("/userPosts", postController.getUserPosts);
 Router.get("/trendingPosts", postController.getTrendingPosts);

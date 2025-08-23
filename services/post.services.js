@@ -32,11 +32,10 @@ const encodeUrl = (url) => {
   return encodeURIComponent(url);
 };
 
-//  Post Creation & Interaction (CRUD)
-
 // Create a new post
 exports.createPost = async (
   content,
+  categories,
   host,
   images = [],
   videos = [],
@@ -46,9 +45,11 @@ exports.createPost = async (
   if (!content && !(images || videos))
     throw new AppError("Content or media is required", 400);
 
+  if (!categories) categories = ["general"];
+
   // Prepare media array
   const media = [];
-  if (images.length > 0) {
+  if (images && images.length > 0) {
     images.map((image) => {
       const safeFilename = encodeUrl(image.filename); // escape spaces
       const fileUrl = `${host}/uploads/images/${safeFilename}`;
@@ -78,6 +79,7 @@ exports.createPost = async (
     user_name: user.username,
     content,
     media,
+    categories,
     hashtags,
     mentions,
     is_reply: type === "reply",
@@ -100,6 +102,7 @@ exports.createPost = async (
 // Reply to a post
 exports.replyPost = async (
   parent_post_id,
+  categories,
   content,
   host,
   images,
@@ -108,6 +111,7 @@ exports.replyPost = async (
 ) => {
   const post = await this.createPost(
     content,
+    categories,
     host,
     images,
     videos,

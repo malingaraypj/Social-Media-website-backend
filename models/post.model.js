@@ -76,6 +76,14 @@ const postSchema = new Schema(
       {
         type: String,
         index: true,
+        default: ["general"],
+      },
+    ],
+    categories: [
+      {
+        type: String,
+        default: "general",
+        index: true,
       },
     ],
     mentions: [
