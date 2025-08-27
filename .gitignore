@@ -1,6 +1,11 @@
 # Dependencies
 node_modules/
 
+
+# foldres
+uploads/
+public/
+
 # Environment variables
 .env
 .env.local
