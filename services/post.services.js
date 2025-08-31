@@ -301,6 +301,72 @@ exports.unsavePost = async (user_id, post_id) => {
   return updatedPost;
 };
 
+// share post to multiple users
+exports.sharePostToMany = async (post_id, user_id, users) => {
+  // console.log(post_id, user_id, users);
+  if (!post_id || !user_id || !users || !Array.isArray(users))
+    throw new AppError("Please provide valid inputs");
+
+  if (users.length == 0)
+    throw new AppError("Select some users to send the post");
+
+  const postId = mongoose.Types.ObjectId.createFromHexString(post_id);
+
+  // check if post exists are not
+  const isPostExist = await Post.exists({ _id: postId });
+  if (!isPostExist) throw new AppError("post does not exist");
+
+  // checking if sender exist
+  const user = await User.findById(user_id);
+  if (!user) throw new AppError("user does not exist");
+
+  const sharedObject = users.map((uid) => ({
+    sharedBy: user_id,
+    sharedTo: uid,
+    sharedAt: new Date(),
+  }));
+
+  const updatedPost = await Post.findByIdAndUpdate(
+    postId,
+    {
+      $addToSet: {
+        share: sharedObject,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+
+  // update senders sharedposts array
+  await User.findByIdAndUpdate(user_id, {
+    $addToSet: {
+      sharedPosts: {
+        post: postId,
+        sharedTo: users,
+        sharedAt: new Date(),
+      },
+    },
+  });
+
+  // Add the post to each recipient's receivedPosts array
+  await User.updateMany(
+    { _id: { $in: users } },
+    {
+      $addToSet: {
+        receivedPosts: {
+          post: postId,
+          sharedBy: user_id,
+          receivedAt: new Date(),
+        },
+      },
+    }
+  );
+
+  return updatedPost;
+};
+
 // Get all posts with filters
 exports.getAllPosts = async (req) => {
   const features = new ApiFeatures(Post.find(), req.query)

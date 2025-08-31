@@ -76,6 +76,40 @@ const userSchema = new mongoose.Schema(
         },
       },
     ],
+    sharedPosts: [
+      {
+        post: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Post",
+        },
+        sharedTo: [
+          {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+          },
+        ],
+        sharedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    receivedPosts: [
+      {
+        post: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Post",
+        },
+        sharedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        receivedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
     likedPosts: [
       {
         post_id: {

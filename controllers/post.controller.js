@@ -124,6 +124,20 @@ exports.unsavePost = catchAsync(async (req, res, next) => {
   });
 });
 
+// sharing a post with multiple users
+exports.sharePostToMany = catchAsync(async (req, res, next) => {
+  const post_id = req.params.postId;
+  const user_id = req.user._id;
+  const { users } = req.body;
+
+  const post = await postService.sharePostToMany(post_id, user_id, users);
+
+  res.status(201).json({
+    status: "success",
+    data: post,
+  });
+});
+
 //  Post Retrieval
 
 // Get all posts

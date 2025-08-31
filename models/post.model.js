@@ -98,6 +98,23 @@ const postSchema = new Schema(
         ref: "User",
       },
     ],
+    share: [
+      {
+        sharedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        sharedTo: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+
+        sharedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   {
     timestamps: true,
@@ -122,6 +139,10 @@ postSchema.virtual("reply_count").get(function () {
 
 postSchema.virtual("saved_count").get(function () {
   return this.savedBy.length;
+});
+
+postSchema.virtual("shared_count").get(function () {
+  return this.share.length;
 });
 
 // pre save middleware

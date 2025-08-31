@@ -47,6 +47,7 @@ Router.patch("/likePost/:post_id", postController.likePost);
 Router.patch("/unlikePost/:post_id", postController.unlikePost);
 Router.patch("/savePost/:post_id", postController.savePost);
 Router.patch("/unsave/:post_id", postController.unsavePost);
+Router.patch("/sharePost/:postId", postController.sharePostToMany);
 
 // post deletion routes
 Router.delete("/deleteAllPosts", postController.deleteAllPosts);
