@@ -154,6 +154,7 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    virtuals: true,
     toJSON: { virtuals: true, getters: true },
     toObject: { virtuals: true, getters: true },
   }

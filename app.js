@@ -17,6 +17,7 @@ const authRoutes = require("./routes/auth.route");
 const userRoutes = require("./routes/user.route");
 const postRoutes = require("./routes/post.route");
 const uploadRoutes = require("./routes/upload.route");
+const notification = require("./routes/notification.route");
 
 // Middlewares
 app.use(express.json()); // Parse JSON bodies
@@ -29,6 +30,7 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/post", postRoutes);
 app.use("/api/v1/upload", uploadRoutes);
+app.use("/api/v1/notification", notification);
 
 // Handle undefined routes
 app.use((req, res, next) => {
